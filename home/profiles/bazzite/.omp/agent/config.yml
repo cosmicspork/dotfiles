@@ -2,8 +2,8 @@ modelRoles:
   plan: openai-codex/gpt-6-astra
   default: openai-codex/gpt-6.1-sol
   web: web/kagi
-  task: openai-codex/gpt-6-luna
-  smol: openai-codex/gpt-6-luna
+  task: openai-codex/gpt-6-luna:auto
+  smol: openai-codex/gpt-6-luna:auto
   slow: openai-codex/gpt-6-astra
 theme:
   dark: dark-forest
@@ -21,43 +21,10 @@ mnemopi:
   scoping: per-project-tagged
 composer:
   shape: box
-setupVersion: 2
+setupVersion: 3
 dev:
   autoqaConsent: denied
-retry:
-  fallbackChains:
-    openai-codex/gpt-6-astra:
-      - anthropic/claude-fable-5-1
-    openai-codex/gpt-5.6-sol:
-      - anthropic/claude-opus-5
-    openai-codex/gpt-5.6-terra:
-      - anthropic/claude-sonnet-5
-    openai-codex/gpt-5.6-luna:
-      - anthropic/claude-haiku-4-5
-    web:
-      - web/perplexity
-      - google/gemini-2.5-flash
-      - anthropic/claude-haiku-4-5
-      - openai-codex/gpt-5.6-luna
-      - xai/grok-4.5
-      - web/zai
-      - web/exa
-      - web/tinyfish
-      - web/jina
-      - web/tavily
-      - web/firecrawl
-      - web/brave
-      - web/kimi
-      - web/parallel
-      - web/synthetic
-      - web/searxng
-      - web/startpage
-      - web/duckduckgo
-      - web/ecosia
-      - web/google
-      - web/mojeek
-      - web/public
-      - google-antigravity/gemini-2.5-flash
-      - openai-codex/gpt-5.6-sol
-      - xai-oauth/grok-4.5
-      - web/ollama
+update:
+  auto: true
+display:
+  toolActivity: concise
