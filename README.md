@@ -56,6 +56,8 @@ tests/                                 # repo-level tests; not copied into $HOME
 
 Home files are applied by copying `home/base/` first, then `home/profiles/<profile>/` over it.
 
+The omp config (`.omp/agent/config.yml`) is per profile: macOS and Bazzite each carry their own, and devcontainers get none.
+
 ## Devcontainer setup
 
 `./install` installs Debian tooling, GitHub/GitLab CLIs, shell tools, npm global tools, Composer globals (from the shared `manifests/composer-globals.txt`), and VS Code extensions (from the shared `manifests/vscode-extensions.txt`), then applies the base + devcontainer home overlays.

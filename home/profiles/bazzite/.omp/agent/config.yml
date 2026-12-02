@@ -1,0 +1,30 @@
+modelRoles:
+  plan: openai-codex/gpt-6-astra
+  default: openai-codex/gpt-6.1-sol
+  web: web/kagi
+  task: openai-codex/gpt-6-luna:auto
+  smol: openai-codex/gpt-6-luna:auto
+  slow: openai-codex/gpt-6-astra
+theme:
+  dark: dark-forest
+  light: light-forest
+symbolPreset: nerd
+statusLine:
+  preset: full
+providers:
+  tinyModelDevice: default
+defaultThinkingLevel: auto
+hideThinkingBlock: true
+memory:
+  backend: mnemopi
+mnemopi:
+  scoping: per-project-tagged
+composer:
+  shape: box
+setupVersion: 3
+dev:
+  autoqaConsent: denied
+update:
+  auto: true
+display:
+  toolActivity: concise
