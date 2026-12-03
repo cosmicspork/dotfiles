@@ -1,0 +1,32 @@
+{
+  "launchAgents": [
+    {
+      "id": "pager-bridge",
+      "name": "Pager Bridge",
+      "label": "dev.pager.bridge",
+      "plistPath": "~/Library/Application Support/com.cosmicspork.switchboard/agents/dev.pager.bridge.plist"
+    },
+    {
+      "id": "pager-collector",
+      "name": "Pager Collector",
+      "label": "dev.pager.collector",
+      "plistPath": "~/Library/Application Support/com.cosmicspork.switchboard/agents/dev.pager.collector.plist"
+    },
+    {
+      "id": "llama-server",
+      "name": "llama.cpp",
+      "label": "dev.llama.server",
+      "plistPath": "~/Library/Application Support/com.cosmicspork.switchboard/agents/dev.llama.server.plist"
+    },
+    {
+      "id": "container-system",
+      "name": "Apple containers",
+      "label": "dev.container.system",
+      "plistPath": "~/Library/Application Support/com.cosmicspork.switchboard/agents/dev.container.system.plist"
+    }
+  ],
+  "autoLightDisplay": {
+    "match": "any-external",
+    "onDisconnect": "restore"
+  }
+}

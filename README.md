@@ -89,6 +89,25 @@ To apply only home files without package changes:
 ./install --profile macos --home-only
 ```
 
+## Switchboard helpers on macOS
+
+[Switchboard](https://github.com/cosmicspork/switchboard) reads
+`~/Library/Application Support/com.cosmicspork.switchboard/helpers.json`, and the
+macOS profile tracks it along with the agent plists under `agents/` that live in
+this repo. The plists sit there rather than in `~/Library/LaunchAgents`, so
+launchd never loads them by itself: Switchboard bootstraps the ones that are
+switched on when it starts at login. Choose Reload Config in its menu after
+`./install`.
+
+The pager and llama.cpp plists are not tracked yet; their entries show an error
+on a machine that lacks them.
+
+**Apple containers** (`dev.container.system`) runs `container system start` and
+then waits. `container system start` does not persist across a reboot, so
+leaving this helper on is what brings the services back at login. Switching it
+off runs `container system stop`, which also stops any running containers.
+With no containers running, the services cost about 50 MB of memory and no CPU.
+
 ## Rust on the host
 
 `rustup` comes from the shared Brewfile and is keg-only, so the macOS and Bazzite
