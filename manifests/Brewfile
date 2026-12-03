@@ -21,6 +21,8 @@ brew "composer"
 brew "cloudflared"
 # Reference implementation for the Development Containers specification
 brew "devcontainer"
+# Go programming language toolchain
+brew "go"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Command-line tool for DigitalOcean

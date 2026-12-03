@@ -3,6 +3,7 @@ for _path_dir in \
   "$HOME/.npm-global/bin" \
   "$HOME/.bun/bin" \
   "$HOME/.cargo/bin" \
+  "$HOME/go/bin" \
   "$HOME/.config/composer/vendor/bin" \
   "$HOME/.composer/vendor/bin"
 do
