@@ -99,8 +99,15 @@ launchd never loads them by itself: Switchboard bootstraps the ones that are
 switched on when it starts at login. Choose Reload Config in its menu after
 `./install`.
 
-The pager and llama.cpp plists are not tracked yet; their entries show an error
-on a machine that lacks them.
+The pager plists are not tracked yet; their entries show an error on a machine
+that lacks them.
+
+**llama.cpp** (`dev.llama.server`) runs Homebrew's `llama-server` in router mode,
+the same way the Bazzite unit does: `~/.config/llama-server.env` holds the server
+flags and `~/.config/llama-models.ini` the per-model presets. No model loads at
+startup; the first request naming one loads it, and `--sleep-idle-seconds 900`
+releases it after 15 idle minutes. Create `~/.config/llama-server.key` (mode 0600)
+before switching the helper on. Logs go to `~/.local/share/llama-server/`.
 
 **Apple containers** (`dev.container.system`) runs `container system start` and
 then waits. `container system start` does not persist across a reboot, so

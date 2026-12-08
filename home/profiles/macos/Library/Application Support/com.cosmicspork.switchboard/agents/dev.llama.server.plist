@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.llama.server</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>cfg="$HOME/.config" logs="$HOME/.local/share/llama-server"
+mkdir -p "$logs"
+. "$cfg/llama-server.env" || exit 1
+exec /opt/homebrew/bin/llama-server --api-key-file "$cfg/llama-server.key" --models-preset "$cfg/llama-models.ini" $LLAMA_SERVER_ARGS &gt;&gt;"$logs/server.out.log" 2&gt;&gt;"$logs/server.err.log"</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+</dict>
+</plist>
