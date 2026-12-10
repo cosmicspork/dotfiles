@@ -109,7 +109,8 @@ startup; the first request naming one loads it, and `--sleep-idle-seconds 900`
 releases it after 15 idle minutes. Create `~/.config/llama-server.key` (mode 0600)
 before switching the helper on. Logs go to `~/.local/share/llama-server/`.
 
-**Apple containers** (`dev.container.system`) runs `container system start` and
+**Apple containers** (`dev.container.system`) runs Homebrew's
+`container system start` (the `container` formula in `manifests/macos/Brewfile`) and
 then waits. `container system start` does not persist across a reboot, so
 leaving this helper on is what brings the services back at login. Switching it
 off runs `container system stop`, which also stops any running containers.
