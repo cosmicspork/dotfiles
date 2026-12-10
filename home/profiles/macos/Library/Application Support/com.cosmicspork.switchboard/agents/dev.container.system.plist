@@ -8,7 +8,7 @@
 	<array>
 		<string>/bin/sh</string>
 		<string>-c</string>
-		<string>c=/usr/local/bin/container
+		<string>c=/opt/homebrew/bin/container
 "$c" system start --enable-kernel-install || exit 1
 trap 'kill $! 2>/dev/null; "$c" system stop; exit 0' TERM
 while :; do sleep 86400 &amp; wait $!; done</string>

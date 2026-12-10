@@ -3,6 +3,8 @@
 brew "podman"
 # Docker CLI, used by the devcontainer CLI against the podman socket
 brew "docker"
+# Apple containers: the `container` CLI and services Tracon's sandboxes run on
+brew "container"
 # Stores docker registry logins in the macOS keychain
 brew "docker-credential-helper"
 # AWS CLI, for SSO login and EKS kubeconfig (infrastructure/kubernetes clusters)
