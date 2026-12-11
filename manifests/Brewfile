@@ -13,8 +13,8 @@ brew "atuin"
 brew "bat"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "oven-sh/bun/bun"
-# General-purpose scripting language
-brew "php"
+# PHP 8.4, matching the work repos (keg-only; the shell fragments put it on PATH)
+brew "php@8.4"
 # Dependency Manager for PHP
 brew "composer"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
