@@ -21,6 +21,12 @@ brew "cloudflared"
 brew "devcontainer"
 # Go programming language toolchain
 brew "go"
+# Fast linters runner for Go
+brew "golangci-lint"
+# Language server for the Go language
+brew "gopls"
+# Database client and tools for the Go vulnerability database
+brew "govulncheck"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Command-line tool for DigitalOcean
