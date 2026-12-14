@@ -1,4 +1,6 @@
 # macOS-only Homebrew packages. Shared formulae live in manifests/Brewfile.
+# PHP 8.4, matching the work repos (keg-only; 30-macos.zsh puts it on PATH)
+brew "php@8.4"
 # Container runtime: podman machine, with the docker CLI talking to its socket
 brew "podman"
 # Docker CLI, used by the devcontainer CLI against the podman socket

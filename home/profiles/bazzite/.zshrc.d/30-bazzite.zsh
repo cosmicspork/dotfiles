@@ -15,10 +15,11 @@ if [ -d /home/linuxbrew/.linuxbrew/opt/rustup/bin ]; then
   esac
 fi
 
-# php@8.4 is keg-only. Brew's composer still pulls in the latest `php` as a
-# dependency, so put the 8.4 keg ahead of the brew prefix to keep that one off
+# Kept in sync with the same block in .bashrc.d/30-bazzite.bash.
+# php@8.5 is keg-only. Brew's composer still pulls in the latest `php` as a
+# dependency, so put the 8.5 keg ahead of the brew prefix to keep that one off
 # PATH.
-for _php_dir in /home/linuxbrew/.linuxbrew/opt/php@8.4/sbin /home/linuxbrew/.linuxbrew/opt/php@8.4/bin; do
+for _php_dir in /home/linuxbrew/.linuxbrew/opt/php@8.5/sbin /home/linuxbrew/.linuxbrew/opt/php@8.5/bin; do
   if [ -d "$_php_dir" ]; then
     case ":$PATH:" in
       *":$_php_dir:"*) ;;
