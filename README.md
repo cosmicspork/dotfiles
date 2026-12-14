@@ -453,16 +453,29 @@ Tracked files (bazzite profile):
 
 ```text
 .config/systemd/user/k8s-api-tunnel.service   # cloudflared access tcp on 127.0.0.1:6443
+.local/libexec/k8s-api-tunnel/xdg-open        # login prompt as a notification
 .config/switchboard/helpers.toml              # tray entry "Homelab API"
+tests/test-tunnel-login.sh                    # repo-level; run manually
+```
+
+When the Access session expires, the forwarder shows a "Homelab cluster needs
+a login" notification, and its "Open login" button opens the pending login in
+the default browser. cloudflared opens the login by running `xdg-open`; the unit
+puts `.local/libexec/k8s-api-tunnel` first on its PATH, so that call reaches the
+script instead (see its header for how it finds the pending login). Run its
+tests with:
+
+```bash
+./tests/test-tunnel-login.sh
 ```
 
 `cloudflared` comes from `manifests/Brewfile`.
 
 Per-machine setup:
 
-1. Log in to Access once, so the first `kubectl` call doesn't wait on a browser
-   it can't see. Repeat when the Access session expires (`kubectl` then hangs
-   until the login completes):
+1. Log in to Access once, so the first `kubectl` call doesn't wait on a login.
+   Later expiries raise the notification above (`kubectl` hangs until the login
+   completes); this also works:
    ```bash
    cloudflared access login https://k8s.0x69.xyz
    ```
