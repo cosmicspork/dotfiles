@@ -118,11 +118,13 @@ With no containers running, the services cost about 50 MB of memory and no CPU.
 
 ## PHP on the host
 
-The shared Brewfile installs `php@8.4`, the version the work repos target. It is
-keg-only, so the macOS and Bazzite shell fragments put its keg (`$(brew
---prefix)/opt/php@8.4/bin` and `sbin`) on `PATH` first. Brew's `composer` depends
-on the latest `php` formula, so that version stays installed too, but the 8.4
-keg comes earlier on `PATH`. `composer` runs `/usr/bin/env php`, so it uses 8.4.
+Each profile pins the PHP its repos target. macOS installs `php@8.4` (from
+`manifests/macos/Brewfile`), the version the work repos target; Bazzite installs
+`php@8.5` (from `manifests/bazzite/Brewfile`), the version hounddogreading
+targets. Both are keg-only, so the profile's shell fragments put the keg's
+`bin` and `sbin` on `PATH` first. Brew's `composer` depends on the latest `php`
+formula, so that version stays installed too, but the pinned keg comes earlier on
+`PATH`. `composer` runs `/usr/bin/env php`, so it uses the pinned version.
 
 ## Rust on the host
 

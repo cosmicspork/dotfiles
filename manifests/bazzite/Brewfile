@@ -16,3 +16,6 @@ brew "librsvg"
 brew "victoriametrics"
 # Prometheus exporter for machine metrics
 brew "node_exporter"
+# PHP 8.5, matching hounddogreading (keg-only; the 30-bazzite shell
+# fragments put it on PATH)
+brew "php@8.5"
