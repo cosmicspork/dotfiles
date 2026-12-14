@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# xdg-open as k8s-api-tunnel.service sees it (the unit puts this directory first
+# on PATH). cloudflared runs `xdg-open <login URL>` whenever a connection finds
+# no valid Access token, and from a service the tab opens unannounced and is
+# easy to miss while kubectl hangs. This turns it into one notification whose
+# button opens the login in the default browser.
+#
+# While a login is pending, the cloudflared waiting for it holds
+# ~/.cloudflared/<host>-<aud>-token.lock and keeps the login's URL beside it in
+# token.url; other connections wait on the lock and reuse the token it saves.
+# So the button opens whatever login is pending at click time (the one this
+# call announced may have timed out and been replaced since). With none pending
+# it runs `cloudflared access login`, which starts one, or exits at once if a
+# token is already valid. It must not run that while a login is pending: it
+# would only wait on the lock, and nothing would open.
+set -u
+
+url=${1:-}
+self_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+# PATH without this directory, so the real xdg-open is found from here on.
+strip_self() {
+  local out='' dir
+  local IFS=:
+  for dir in $PATH; do
+    [[ -z $dir || $dir == "$self_dir" ]] && continue
+    out=${out:+$out:}$dir
+  done
+  printf '%s' "$out"
+}
+PATH=$(strip_self)
+export PATH
+
+# Anything that isn't an Access login goes to the real xdg-open untouched.
+if [[ $url != https://*/cdn-cgi/access/* ]]; then
+  exec xdg-open "$@"
+fi
+
+# cloudflared may wait on this process; return at once and notify detached.
+if [[ -z ${K8S_TUNNEL_NOTIFY_CHILD:-} ]]; then
+  K8S_TUNNEL_NOTIFY_CHILD=1 setsid -f "${BASH_SOURCE[0]}" "$@" </dev/null >/dev/null 2>&1
+  exit 0
+fi
+
+log() { logger -t k8s-api-tunnel-login -- "$*" 2>/dev/null || true; }
+
+origin=${url%%/cdn-cgi/*}
+host=${origin#https://}
+
+# One notification per burst: later calls exit while one is up or a login runs.
+lock=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/k8s-api-tunnel-login.lock
+exec 9>"$lock"
+flock -n 9 || exit 0
+
+token_file=$(mktemp)
+trap 'rm -f "$token_file"' EXIT
+
+if ! action=$(notify-send \
+  --app-name="Homelab API" \
+  --icon=dialog-password \
+  --urgency=critical \
+  --action=login="Open login" \
+  --activation-token-fd=3 \
+  "Homelab cluster needs a login" \
+  "The Cloudflare Access session for $host has expired. kubectl and flux wait until you log in." \
+  3>"$token_file"); then
+  log "notify-send failed; opening the login URL directly"
+  rm -f "$token_file"
+  exec xdg-open "$url" 9>&-
+fi
+
+[[ $action == login ]] || { log "notification dismissed"; exit 0; }
+
+# Lets the browser take focus on Wayland when the daemon hands out a token.
+if [[ -s $token_file ]]; then
+  XDG_ACTIVATION_TOKEN=$(<"$token_file")
+  export XDG_ACTIVATION_TOKEN
+fi
+
+# The pending login, if a live cloudflared holds the lock: prints its URL.
+pending_login() {
+  local aud base pid
+  aud=${url#*[?&]aud=}
+  aud=${aud%%&*}
+  [[ -n $aud && $aud != "$url" ]] || return 1
+  base=${CLOUDFLARED_DIR:-$HOME/.cloudflared}/$host-$aud-token
+  [[ -f $base.lock && -s $base.url ]] || return 1
+  pid=$(sed -n 's/.*"pid":[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$base.lock")
+  [[ -n $pid ]] && kill -0 "$pid" 2>/dev/null || return 1
+  head -n1 "$base.url"
+}
+
+# 9>&-: a browser started from here must not inherit (and so keep) the lock.
+if login_url=$(pending_login); then
+  log "opening the pending login"
+  xdg-open "$login_url" 9>&-
+  exit 0
+fi
+
+log "no login pending; starting one for $origin"
+if cloudflared access login "$origin" >/dev/null 2>&1 9>&-; then
+  log "login complete"
+else
+  log "cloudflared access login failed"
+  notify-send --app-name="Homelab API" --icon=dialog-error \
+    "Homelab cluster login failed" \
+    "Run: cloudflared access login $origin" || true
+fi

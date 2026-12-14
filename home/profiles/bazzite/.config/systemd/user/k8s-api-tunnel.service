@@ -11,7 +11,10 @@ Type=exec
 # Listens on loopback only; kubeconfig points the cluster at 127.0.0.1:6443
 # with --tls-server-name set to the API server's real hostname. Each new
 # connection needs a valid Access token from ~/.cloudflared/; when there is
-# none, cloudflared opens a browser for the login and the connection waits.
+# none, cloudflared runs xdg-open on a login URL and the connection waits.
+# The xdg-open first on PATH turns that into a notification with a login
+# button (see the script).
+Environment=PATH=%h/.local/libexec/k8s-api-tunnel:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/home/linuxbrew/.linuxbrew/bin/cloudflared access tcp \
   --hostname k8s.0x69.xyz \
   --url 127.0.0.1:6443
