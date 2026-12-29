@@ -20,3 +20,10 @@ url = "http://127.0.0.1:8428/vmui/"
 id = "k8s-api-tunnel"
 name = "Homelab API"
 unit = "k8s-api-tunnel.service"
+
+# The night city new tab page (~/src/ciudad); ungoogled-chromium's --custom-ntp points here.
+[[helper]]
+id = "ciudad"
+name = "New tab city"
+unit = "ciudad.service"
+url = "http://127.0.0.1:4530/"
