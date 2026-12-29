@@ -732,6 +732,54 @@ install_composer_globals() {
   fi
 }
 
+# Installs the pinned Polonium KWin script. The checksum moves with the version.
+install_polonium() {
+  local version="1.2.2"
+  local sha256="2609ae7a85d90bd16144dd1fef6dbab44d5f48c25169da264c15809e7763d7f7"
+  local scripts_dir="$TARGET_HOME/.local/share/kwin/scripts"
+  local metadata="$scripts_dir/polonium/metadata.json"
+  local action="--install" tmp
+
+  if ! have kpackagetool6; then
+    echo "Skipping Polonium: kpackagetool6 not found"
+    return 0
+  fi
+
+  if [[ -f "$metadata" ]]; then
+    grep -qF "\"Version\": \"$version\"" "$metadata" && return 0
+    action="--upgrade"
+  fi
+
+  tmp="$(mktemp -d)"
+  # The target user, who may not be the one running this, reads the download.
+  chmod 755 "$tmp"
+  if curl -fsSL "https://github.com/zeroxoneafour/polonium/releases/download/v$version/polonium.kwinscript" -o "$tmp/polonium.kwinscript" \
+    && echo "$sha256  $tmp/polonium.kwinscript" | sha256sum --check --quiet \
+    && run_as_target_user kpackagetool6 --type KWin/Script --packageroot "$scripts_dir" "$action" "$tmp/polonium.kwinscript"; then
+    echo "Polonium $version installed; log out and back in to load it."
+  else
+    echo "Warning: failed to install Polonium $version"
+  fi
+  rm -rf "$tmp"
+}
+
+# Sets only Polonium's keys: KWin rewrites kwinrc itself and keeps per-machine
+# tiling layouts in it, so the file can't be tracked whole.
+configure_polonium() {
+  if ! have kwriteconfig6; then
+    echo "Skipping Polonium settings: kwriteconfig6 not found"
+    return 0
+  fi
+
+  local kwinrc="$TARGET_HOME/.config/kwinrc"
+  run_as_target_user kwriteconfig6 --file "$kwinrc" --group Plugins --key poloniumEnabled --type bool true
+  run_as_target_user kwriteconfig6 --file "$kwinrc" --group Script-polonium --key IgnoreWindowClasses \
+    "krunner, yakuake, kded, polkit, plasmashell, xwaylandvideobridge, kwin_wayland, hokum, hex"
+  # Steam opens its desktop notifications as ordinary windows with these titles.
+  run_as_target_user kwriteconfig6 --file "$kwinrc" --group Script-polonium --key IgnoreWindowCaptions \
+    "notificationtoasts_.*"
+}
+
 sync_home_dir() {
   local source_dir="$1"
   if [[ ! -d "$source_dir" ]]; then
@@ -794,6 +842,7 @@ install_profile_packages() {
         echo "Skipping Bazzite Homebrew formulae: Homebrew not found"
       fi
       install_composer_globals
+      install_polonium
       ;;
   esac
 }
@@ -804,6 +853,10 @@ main() {
 
   if [[ "$PROFILE" == "devcontainer" ]]; then
     sync_vscode_web_settings
+  fi
+
+  if [[ "$PROFILE" == "bazzite" ]]; then
+    configure_polonium
   fi
 
   if [[ "$HOME_ONLY" -eq 0 ]]; then
