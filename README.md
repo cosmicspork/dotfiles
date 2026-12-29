@@ -21,7 +21,7 @@ Override detection when needed:
 
 - `devcontainer` — Debian/apt bootstrap plus devcontainer-focused home overlay. This remains the fallback/default profile.
 - `macos` — base home overlay plus macOS shell additions, the shared `manifests/Brewfile`, and macOS casks in `manifests/macos/Brewfile`.
-- `bazzite` — base home overlay plus Bazzite shell additions. Installs the shared `manifests/Brewfile` and the Linux-only `manifests/bazzite/Brewfile` via Homebrew (preinstalled on Bazzite); the Flatpak, uv-tool, and font manifests are present but not yet wired.
+- `bazzite` — base home overlay plus Bazzite shell additions. Installs the shared `manifests/Brewfile` and the Linux-only `manifests/bazzite/Brewfile` via Homebrew (preinstalled on Bazzite); the Flatpak, uv-tool, and font manifests are present but not yet wired. Also installs and configures the Polonium KWin script.
 
 Profile detection:
 
@@ -219,6 +219,16 @@ RemainAfterExit=true
 [Install]
 WantedBy=graphical-session.target
 ```
+
+## Window tiling on Bazzite (Polonium)
+
+`./install` installs the [Polonium](https://github.com/zeroxoneafour/polonium) KWin
+script at the version pinned in `bootstrap.sh` (`install_polonium`) and sets its keys
+in `~/.config/kwinrc` (`configure_polonium`). The rest of `kwinrc` is left alone,
+since KWin rewrites it and keeps per-machine tiling layouts there. Settings changed
+in System Settings are overwritten on the next install if `configure_polonium` sets
+them, so change them there too. Polonium reads its settings when it loads: log out
+and back in after a change.
 
 ## Local LLM inference on Bazzite (llama.cpp + Vulkan)
 
